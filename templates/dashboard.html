@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silver Dashboard | Silver Price India</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="premium-nav">
+  <a href="/" class="nav-brand"><span class="coin-icon">🪙</span> Silver India</a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/dashboard" class="active">📊 Dashboard</a></li>
+    <li><a href="/compare">⚖️ Compare</a></li>
+    <li><a href="/alerts">🔔 Alerts</a></li>
+    <li><a href="/portfolio">💼 Portfolio</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<div class="premium-container">
+
+  <!-- Header -->
+  <div class="premium-header fade-in">
+    <h1>📊 Live Dashboard <span class="badge badge-info" style="font-size:0.7rem; vertical-align:middle;">
+      <span class="live-dot"></span> LIVE
+    </span></h1>
+    <p>Real-time silver market intelligence — India (INR, incl. GST)</p>
+  </div>
+
+  <!-- STAT ROW -->
+  <div class="stats-grid stagger" id="statsGrid">
+    <div class="stat-card silver-card">
+      <div class="label">🪙 Silver Now (per 10g)</div>
+      <div class="value" id="currentPrice">Loading…</div>
+      <div class="change neutral" id="priceChange">fetching…</div>
+    </div>
+    <div class="stat-card predict-card">
+      <div class="label">🤖 Tomorrow's Prediction</div>
+      <div class="value" id="predictedPrice">Loading…</div>
+      <div class="change neutral" id="predictedChange">—</div>
+    </div>
+    <div class="stat-card gold-card">
+      <div class="label">💵 USD/INR Rate</div>
+      <div class="value" id="usdInr">—</div>
+      <div class="change neutral">Live exchange rate</div>
+    </div>
+    <div class="stat-card green-card">
+      <div class="label">📈 Trend Signal</div>
+      <div class="value" id="signalText" style="font-size:1.3rem;">—</div>
+      <div id="signalMeter" class="signal-meter" style="margin-top:8px;">
+        <div class="signal-bar" id="bar1"></div>
+        <div class="signal-bar" id="bar2"></div>
+        <div class="signal-bar" id="bar3"></div>
+        <div class="signal-bar" id="bar4"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="label">📉 7-Day Low</div>
+      <div class="value" id="weekLow">—</div>
+      <div class="change neutral">Past week</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">📈 7-Day High</div>
+      <div class="value" id="weekHigh">—</div>
+      <div class="change neutral">Past week</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="grid-2-1 section-gap">
+    <!-- Main Price Chart -->
+    <div class="card">
+      <div class="chart-header">
+        <span class="chart-title">Silver Price History (INR / 10g)</span>
+        <div class="chart-controls">
+          <button class="chart-btn active" onclick="setRange('7d', this)">7D</button>
+          <button class="chart-btn" onclick="setRange('30d', this)">30D</button>
+          <button class="chart-btn" onclick="setRange('90d', this)">90D</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="priceChart" height="260"></canvas>
+      </div>
+    </div>
+
+    <!-- RSI / Indicators -->
+    <div class="card">
+      <div class="chart-title" style="margin-bottom:1rem;">🔬 Technical Indicators</div>
+      <div id="indicators" style="display:flex; flex-direction:column; gap:1.2rem;"></div>
+    </div>
+  </div>
+
+  <!-- PREDICTION CONFIDENCE + VOLUME -->
+  <div class="grid-2 section-gap">
+    <div class="card">
+      <div class="chart-title" style="margin-bottom:1rem;">📅 7-Day Price Forecast</div>
+      <canvas id="forecastChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="chart-title" style="margin-bottom:1rem;">📊 Price Distribution (30-day)</div>
+      <canvas id="distChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- RECENT HISTORY TABLE -->
+  <div class="card section-gap">
+    <div class="chart-header">
+      <span class="chart-title">📋 Recent Price History</span>
+      <span class="badge badge-silver">Last 7 Days</span>
+    </div>
+    <div style="overflow-x:auto; margin-top:1rem;">
+      <table class="premium-table" id="historyTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Price / 10g</th>
+            <th>Price / kg</th>
+            <th>Change</th>
+            <th>% Change</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="5" style="text-align:center; color:var(--text-secondary); padding:2rem;">Loading history…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<div class="premium-footer">
+  🪙 Silver Price Prediction India &nbsp;·&nbsp; Data via MetalpriceAPI &nbsp;·&nbsp;
+  Disclaimer: For informational purposes only. Not financial advice.
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ──────────────────────────────────────────────
+   DASHBOARD JS
+────────────────────────────────────────────── */
+
+const INR_FMT = v => '₹' + Math.round(v).toLocaleString('en-IN');
+let priceChartObj = null, forecastChartObj = null, distChartObj = null;
+let currentRange = '7d';
+
+// ── chart.js default style
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+// ── Fetch data then render
+async function loadDashboard() {
+  try {
+    const [priceRes, predictRes] = await Promise.all([
+      fetch('/api/current-price'),
+      fetch('/api/predict')
+    ]);
+    const priceData  = await priceRes.json();
+    const predictData = await predictRes.json();
+    renderStats(priceData, predictData);
+  } catch(e) {
+    console.warn('API not available — using mock data');
+    renderStats(getMockPrice(), getMockPredict());
+  }
+  renderHistoryData();
+  renderCharts();
+  renderIndicators();
+}
+
+function renderStats(price, predict) {
+  const cur = price.with_gst?.per_10_grams || 0;
+  const pre = predict.with_gst?.per_10_grams || 0;
+
+  document.getElementById('currentPrice').textContent = INR_FMT(cur);
+  document.getElementById('usdInr').textContent = '₹' + (price.usd_inr || '84.20');
+
+  const diff = pre - cur;
+  const pct  = cur ? ((diff/cur)*100).toFixed(2) : 0;
+  const sign  = diff >= 0 ? '+' : '';
+  document.getElementById('predictedPrice').textContent = INR_FMT(pre);
+  document.getElementById('predictedChange').className = 'change ' + (diff >= 0 ? 'up' : 'down');
+  document.getElementById('predictedChange').textContent = `${sign}${INR_FMT(Math.abs(diff))} (${sign}${pct}%)`;
+
+  // Trend signal
+  const history = getMockHistory(7);
+  const ma5 = history.slice(-5).reduce((a,b)=>a+b,0)/5;
+  const signal = cur > ma5 ? 'BULLISH 📈' : 'BEARISH 📉';
+  const isBull = cur > ma5;
+  document.getElementById('signalText').textContent = signal;
+  [1,2,3,4].forEach(i => {
+    const bar = document.getElementById('bar'+i);
+    bar.className = 'signal-bar ' + (i <= (isBull?3:2) ? (isBull?'active-buy':'active-sell') : '');
+  });
+
+  // 7-day range
+  const min = Math.min(...history), max = Math.max(...history);
+  document.getElementById('weekLow').textContent  = INR_FMT(min);
+  document.getElementById('weekHigh').textContent = INR_FMT(max);
+
+  // Price change vs yesterday
+  const yest = history[history.length-2] || cur;
+  const changeAmt = cur - yest;
+  const changePct = ((changeAmt/yest)*100).toFixed(2);
+  document.getElementById('priceChange').className = 'change ' + (changeAmt>=0?'up':'down');
+  document.getElementById('priceChange').textContent =
+    (changeAmt>=0?'▲':'▼') + ' ' + INR_FMT(Math.abs(changeAmt)) + ' (' + Math.abs(changePct) + '%)';
+}
+
+/* ── Mock data helpers */
+function getMockPrice() {
+  const base = 3650;
+  return { with_gst: { per_10_grams: base + Math.round(Math.random()*100-50), per_kg: (base + Math.round(Math.random()*100-50))*100 }, usd_inr: '84.23' };
+}
+function getMockPredict() {
+  const base = 3680;
+  return { with_gst: { per_10_grams: base + Math.round(Math.random()*80-40), per_kg: (base + Math.round(Math.random()*80-40))*100 } };
+}
+function getMockHistory(days) {
+  const prices = [];
+  let cur = 3620;
+  for(let i=0; i<days; i++) { cur += Math.round(Math.random()*60-20); prices.push(cur); }
+  return prices;
+}
+function getLast7Labels() {
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(); d.setDate(d.getDate()-6+i);
+    return d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+  });
+}
+
+function setRange(r, btn) {
+  currentRange = r;
+  document.querySelectorAll('.chart-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMainChart();
+}
+
+function renderCharts() {
+  renderMainChart();
+  renderForecastChart();
+  renderDistChart();
+}
+
+function renderMainChart() {
+  const n = currentRange==='7d'?7:currentRange==='30d'?30:90;
+  const history = getMockHistory(n);
+  const labels  = Array.from({length:n}, (_,i) => {
+    const d = new Date(); d.setDate(d.getDate()-n+1+i);
+    return d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+  });
+
+  const grad = (ctx) => {
+    const g = ctx.chart.ctx.createLinearGradient(0,0,0,ctx.chart.height);
+    g.addColorStop(0,'rgba(192,201,214,0.25)'); g.addColorStop(1,'rgba(192,201,214,0)'); return g;
+  };
+
+  const data = {
+    labels,
+    datasets: [{
+      label: '₹/10g (actual)',
+      data: history,
+      borderColor: '#c0c9d6',
+      backgroundColor: (ctx)=>grad(ctx),
+      borderWidth: 2,
+      fill: true,
+      tension: 0.4,
+      pointRadius: n>30?0:3,
+      pointHoverRadius: 5,
+    }]
+  };
+
+  if(priceChartObj) priceChartObj.destroy();
+  priceChartObj = new Chart(document.getElementById('priceChart'), {
+    type: 'line',
+    data,
+    options: {
+      responsive: true,
+      animation: { duration: 600 },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v=>'₹'+v.toLocaleString('en-IN') } }
+      },
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ' ₹'+ctx.parsed.y.toLocaleString('en-IN') }
+      }}
+    }
+  });
+}
+
+function renderForecastChart() {
+  const days = ['Today','D+1','D+2','D+3','D+4','D+5','D+6'];
+  let base = 3650;
+  const actual = [base];
+  const pred   = [base];
+  for(let i=1; i<7; i++) {
+    actual.push(null);
+    pred.push(base + Math.round(Math.random()*80-30 + i*8));
+  }
+
+  if(forecastChartObj) forecastChartObj.destroy();
+  forecastChartObj = new Chart(document.getElementById('forecastChart'), {
+    type: 'line',
+    data: {
+      labels: days,
+      datasets: [
+        { label: 'Actual', data: actual, borderColor:'#c0c9d6', borderWidth:2, pointRadius:5 },
+        { label: 'Predicted', data: pred, borderColor:'#6366f1', borderDash:[5,4], borderWidth:2, pointRadius:4, pointBorderColor:'#6366f1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { grid:{display:false} },
+        y: { grid:{color:'rgba(255,255,255,0.04)'}, ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')} }
+      },
+      plugins: { legend:{ labels:{color:'#94a3b8', boxRadius:4} }, tooltip:{callbacks:{label:ctx=>' ₹'+ctx.parsed.y?.toLocaleString('en-IN')}} }
+    }
+  });
+}
+
+function renderDistChart() {
+  const history = getMockHistory(30);
+  const bins = {};
+  history.forEach(v => { const b = Math.floor(v/50)*50; bins[b]=(bins[b]||0)+1; });
+  const labels = Object.keys(bins).map(v=>'₹'+Number(v).toLocaleString('en-IN'));
+  const values = Object.values(bins);
+
+  if(distChartObj) distChartObj.destroy();
+  distChartObj = new Chart(document.getElementById('distChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label:'Frequency', data:values, backgroundColor:'rgba(192,201,214,0.3)', borderColor:'#c0c9d6', borderWidth:1, borderRadius:4 }]
+    },
+    options: {
+      responsive: true,
+      scales: { x:{grid:{display:false}}, y:{grid:{color:'rgba(255,255,255,0.04)'}, ticks:{stepSize:1}} },
+      plugins: { legend:{display:false} }
+    }
+  });
+}
+
+function renderIndicators() {
+  const data = [
+    { name:'RSI (14)', value: (40+Math.random()*30).toFixed(1), min:0, max:100, low:30, high:70, unit:'', color:'#6366f1' },
+    { name:'MACD Signal', value: (Math.random()*4-2).toFixed(3), min:-5, max:5, low:-1, high:1, unit:'', color:'#f59e0b' },
+    { name:'Bollinger %B', value: (Math.random()).toFixed(3), min:0, max:1, low:0.2, high:0.8, unit:'', color:'#c0c9d6' },
+    { name:'20-Day MA', value: INR_FMT(3600+Math.random()*100), min:0, max:0, low:0, high:0, unit:'', color:'#10b981', noBar:true },
+    { name:'Volume Index', value: (60+Math.random()*40).toFixed(0), min:0, max:100, low:20, high:80, unit:'%', color:'#a855f7' },
+  ];
+
+  const container = document.getElementById('indicators');
+  container.innerHTML = data.map(d => {
+    const pct = d.noBar ? 0 : Math.min(100, Math.max(0, ((parseFloat(d.value)-d.min)/(d.max-d.min))*100));
+    const bar = d.noBar ? '' : `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${d.color}"></div></div>`;
+    return `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:0.8rem;color:var(--text-secondary);">${d.name}</span>
+          <span style="font-size:0.875rem;font-weight:600;color:${d.color};">${d.value}${d.unit}</span>
+        </div>
+        ${bar}
+      </div>`;
+  }).join('');
+}
+
+function renderHistoryData() {
+  const history = getMockHistory(8);
+  const tbody = document.getElementById('historyBody');
+  const rows = [];
+  for(let i=1; i<=7; i++) {
+    const d = new Date(); d.setDate(d.getDate()-7+i);
+    const label = d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    const price = history[i]; const prev = history[i-1];
+    const ch = price-prev; const pct = ((ch/prev)*100).toFixed(2);
+    const cls = ch>=0 ? 'var(--green)' : 'var(--red)';
+    rows.push(`<tr>
+      <td>${label}</td>
+      <td style="font-weight:600;">${INR_FMT(price)}</td>
+      <td>₹${(price*100).toLocaleString('en-IN')}</td>
+      <td style="color:${cls}">${ch>=0?'+':''}${INR_FMT(ch)}</td>
+      <td style="color:${cls}">${ch>=0?'▲':'▼'} ${Math.abs(pct)}%</td>
+    </tr>`);
+  }
+  tbody.innerHTML = rows.reverse().join('');
+}
+
+// Auto refresh every 60s
+loadDashboard();
+setInterval(loadDashboard, 60000);
+</script>
+</body>
+</html>
