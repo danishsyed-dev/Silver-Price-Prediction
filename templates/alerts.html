@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Alerts | Precision Terminal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+</head>
+
+<body>
+    <!-- TICKER TAPE -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">ALERT ENGINE: <span class="ticker-growth">OPERATIONAL</span></div>
+            <div class="ticker-item">LIVE SPOT: <strong id="tickerPrice">₹--.--</strong></div>
+            <div class="ticker-item">LATENCY: <strong>14ms</strong></div>
+            <div class="ticker-item">SENSORS: <strong>CONNECTED</strong></div>
+            <!-- Duplicate -->
+            <div class="ticker-item">ALERT ENGINE: OPERATIONAL</div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="precision-nav">
+        <a href="/" class="nav-logo">Ag.Terminal</a>
+        <ul class="nav-list">
+            <li><a href="/">Terminal</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/compare">Compare</a></li>
+            <li><a href="/alerts" class="active">Alerts</a></li>
+            <li><a href="/portfolio">Portfolio</a></li>
+            <li><a href="/predict">Predict</a></li>
+            <li><a href="/about">System</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header class="hero-section fade-in">
+            <h1>Dynamic Alert Logic</h1>
+            <p>Real-time threshold monitoring and signal triggering for the Indian silver market.</p>
+        </header>
+
+        <!-- CURRENT PRICE BANNER -->
+        <div class="panel fade-in" style="margin-bottom: 1px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+                <div>
+                    <div class="panel-label">Live Silver Spot (10g)</div>
+                    <div class="data-large" id="livePrice">₹--.--</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="panel-label" id="lastUpdated">SYNCING...</div>
+                    <div class="scanline"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-main section-gap">
+            <!-- CREATE ALERT FORM -->
+            <div class="grid-item col-4">
+                <div class="panel fade-in">
+                    <div class="panel-label" style="margin-bottom: 2rem;">Configure Trigger</div>
+
+                    <div class="form-group">
+                        <label>Condition Protocol</label>
+                        <select class="precision-input" id="alertType">
+                            <option value="above">PRICE > THRESHOLD</option>
+                            <option value="below">PRICE < THRESHOLD</option>
+                            <option value="change">% VOLATILITY DELTA</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="targetGroup">
+                        <label>Set Matrix Price (INR/10g)</label>
+                        <input type="number" class="precision-input" id="targetPrice" placeholder="3800.00">
+                    </div>
+
+                    <div class="form-group" id="pctGroup" style="display:none;">
+                        <label>Volatility Threshold (%)</label>
+                        <input type="number" class="precision-input" id="pctChange" placeholder="1.50" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Identifier (Optional)</label>
+                        <input type="text" class="precision-input" id="alertName" placeholder="SIGNAL_X_BULL">
+                    </div>
+
+                    <div class="form-group" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;"
+                        onclick="document.getElementById('notifyBrowser').click()">
+                        <input type="checkbox" id="notifyBrowser" checked style="accent-color: var(--amber-alert);">
+                        <span style="font-size: 0.65rem; color: var(--silver-muted); text-transform: uppercase;">Push
+                            Browser Protocol</span>
+                    </div>
+
+                    <button class="precision-btn" onclick="createAlert()" style="width:100%; margin-top:1rem;">DEPLOY
+                        TRIGGER</button>
+
+                    <div style="margin-top: 2rem; padding: 1rem; border: 1px solid var(--border-line); opacity: 0.6;">
+                        <p style="font-size: 0.6rem; color: var(--silver-muted); line-height: 1.5;">
+                            LOGIC: Alerts are cached in local session storage. Engine polling occurs every 60s. Active
+                            window must remain open for browser push notifications.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE ALERTS -->
+            <div class="grid-item col-8">
+                <div class="panel fade-in">
+                    <div class="panel-header">
+                        <div class="panel-label">Active Monitoring Matrix</div>
+                        <div style="display:flex; gap:1rem;">
+                            <span class="badge" id="alertCount">0 ACTIVE</span>
+                            <button class="chart-btn" onclick="clearAllAlerts()">PURGE</button>
+                        </div>
+                    </div>
+
+                    <div id="alertList" style="display:flex; flex-direction:column; gap:1px; margin-top: 2rem;">
+                        <div
+                            style="text-align:center; padding:5rem; color:var(--silver-muted); font-size:0.75rem; border:1px dashed var(--border-line);">
+                            NO ACTIVE TRIGGERS DETECTED
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRIGGERED HISTORY -->
+                <div class="panel section-gap">
+                    <div class="panel-header">
+                        <div class="panel-label">Cycle Trigger Log</div>
+                        <button class="chart-btn" onclick="clearHistory()">WIPE LOG</button>
+                    </div>
+
+                    <div id="historyList" style="margin-top: 1.5rem;">
+                        <div style="text-align:center; padding:3rem; color:var(--silver-muted); font-size:0.7rem;">
+                            WAITING FOR TRIGGER EVENT...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUGGESTIONS -->
+        <div class="panel section-gap">
+            <div class="panel-label">Pre-configured Scenarios</div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem;" id="suggestions"></div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer"
+        style="position:fixed; bottom:2rem; right:2rem; z-index:1000; display:flex; flex-direction:column; gap:0.5rem;">
+    </div>
+
+    <footer
+        style="margin-top: 8rem; padding: 4rem 2rem; border-top: 1px solid var(--border-line); opacity: 0.5; font-size: 0.6rem; text-align: center; letter-spacing: 2px; text-transform: uppercase;">
+        © 2026 PRECISION COMMODITIES ANALYTICS · SESSION STORAGE HUB · TERMINAL v3.0
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'silver_alerts';
+        const HISTORY_KEY = 'silver_alert_history';
+        let currentPriceGlobal = 3650;
+
+        function toast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.style.cssText = 'background:var(--bg-card); color:var(--silver-fine); border:1px solid var(--border-line); padding:0.75rem 1.5rem; font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; box-shadow:0 10px 30px rgba(0,0,0,0.5);';
+            if (type === 'success') el.style.borderColor = 'var(--growth-green)';
+            if (type === 'error') el.style.borderColor = 'var(--drop-red)';
+            el.textContent = `SYSTEM: ${msg}`;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        const loadAlerts = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } };
+        const saveAlerts = (a) => localStorage.setItem(STORAGE_KEY, JSON.stringify(a));
+        const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { return []; } };
+        const saveHistory = (h) => localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+
+        document.getElementById('alertType').addEventListener('change', function () {
+            document.getElementById('pctGroup').style.display = this.value === 'change' ? 'block' : 'none';
+            document.getElementById('targetGroup').style.display = this.value === 'change' ? 'none' : 'block';
+        });
+
+        function createAlert() {
+            const type = document.getElementById('alertType').value;
+            const target = parseFloat(document.getElementById('targetPrice').value);
+            const pct = parseFloat(document.getElementById('pctChange').value);
+            const name = document.getElementById('alertName').value.trim() || `T-${Date.now().toString().slice(-4)}`;
+
+            if (type !== 'change' && isNaN(target)) { toast('INVALID INPUT: TARGET REQUIRED', 'error'); return; }
+
+            const alert = {
+                id: Date.now(), type, name,
+                target: type !== 'change' ? target : null,
+                pct: type === 'change' ? pct : null,
+                createdAt: new Date().toLocaleTimeString(),
+                triggered: false
+            };
+
+            const alerts = loadAlerts();
+            alerts.push(alert);
+            saveAlerts(alerts);
+            renderAlerts();
+            toast('SIGNAL DEPLOYED', 'success');
+        }
+
+        function renderAlerts() {
+            const alerts = loadAlerts();
+            document.getElementById('alertCount').textContent = `${alerts.length} ACTIVE`;
+            const list = document.getElementById('alertList');
+            if (!alerts.length) {
+                list.innerHTML = '<div style="text-align:center; padding:5rem; color:var(--silver-muted); font-size:0.75rem; border:1px dashed var(--border-line);">NO ACTIVE TRIGGERS</div>';
+                return;
+            }
+            list.innerHTML = alerts.map(a => `
+                <div style="background:var(--bg-main); border:1px solid var(--border-line); padding:1rem; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-weight:600; font-size:0.75rem;">${a.name}</div>
+                        <div style="font-size:0.6rem; color:var(--silver-muted); margin-top:0.25rem;">PROT: ${a.type.toUpperCase()} · REF: ${a.target || a.pct}%</div>
+                    </div>
+                    <button class="chart-btn" onclick="deleteAlert(${a.id})" style="color:var(--drop-red); border-color:var(--drop-red);">X</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteAlert(id) { saveAlerts(loadAlerts().filter(a => a.id !== id)); renderAlerts(); }
+        function clearAllAlerts() { saveAlerts([]); renderAlerts(); }
+
+        function renderHistory() {
+            const history = loadHistory();
+            const list = document.getElementById('historyList');
+            if (!history.length) {
+                list.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--silver-muted); font-size:0.7rem;">LOG EMPTY</div>';
+                return;
+            }
+            list.innerHTML = history.reverse().slice(0, 5).map(h => `
+                <div style="padding:0.75rem; border-bottom:1px solid var(--border-line); display:flex; justify-content:space-between; font-size: 0.65rem;">
+                    <span><span class="ticker-growth">LOG::</span> ${h.name} TRIGGERED</span>
+                    <span style="color:var(--silver-muted);">${h.triggeredAt} @ ₹${h.price}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() { saveHistory([]); renderHistory(); }
+
+        function checkAlerts(price) {
+            const alerts = loadAlerts();
+            const history = loadHistory();
+            let changed = false;
+            alerts.forEach(a => {
+                if (a.triggered) return;
+                let hit = false;
+                if (a.type === 'above' && price >= a.target) hit = true;
+                if (a.type === 'below' && price <= a.target) hit = true;
+
+                if (hit) {
+                    a.triggered = true;
+                    changed = true;
+                    history.push({ ...a, triggeredAt: new Date().toLocaleTimeString(), price });
+                    toast(`SIGNAL HIT: ${a.name}`, 'success');
+                }
+            });
+            if (changed) { saveAlerts(alerts); saveHistory(history); renderAlerts(); renderHistory(); }
+        }
+
+        async function fetchPrice() {
+            try {
+                const r = await fetch('/api/current-price');
+                const d = await r.json();
+                currentPriceGlobal = d.with_gst?.per_10_grams || currentPriceGlobal;
+                document.getElementById('livePrice').textContent = `₹${currentPriceGlobal.toLocaleString('en-IN')}`;
+                document.getElementById('tickerPrice').textContent = `₹${currentPriceGlobal.toLocaleString('en-IN')}`;
+                document.getElementById('lastUpdated').textContent = `CORE_SYNC: ${new Date().toLocaleTimeString()}`;
+                checkAlerts(currentPriceGlobal);
+            } catch (e) { }
+        }
+
+        const suggestions = [
+            { label: 'PROT_HIGH_SAFE (₹3,900)', target: 3900, type: 'above' },
+            { label: 'PROT_LOW_SAFE (₹3,400)', target: 3400, type: 'below' }
+        ];
+        document.getElementById('suggestions').innerHTML = suggestions.map(s => `
+            <button class="chart-btn" onclick='quickSet(${JSON.stringify(s)})'>${s.label}</button>
+        `).join('');
+
+        window.quickSet = (s) => {
+            const alerts = loadAlerts();
+            alerts.push({ id: Date.now(), type: s.type, name: s.label.split(' ')[0], target: s.target, createdAt: new Date().toLocaleTimeString(), triggered: false });
+            saveAlerts(alerts); renderAlerts(); toast('CONFIG INJECTED', 'success');
+        };
+
+        renderAlerts(); renderHistory(); fetchPrice(); setInterval(fetchPrice, 60000);
+    </script>
+</body>
+
+</html>

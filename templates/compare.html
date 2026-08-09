@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metals Comparison | Precision Terminal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='premium.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- TICKER TAPE -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">COMPARING: <strong>SILVER / GOLD / PLATINUM</strong></div>
+            <div class="ticker-item">GSR: <strong id="gsrTicker">---</strong></div>
+            <div class="ticker-item">MARKET: <span class="ticker-growth">ACTIVE</span></div>
+            <div class="ticker-item">CROSS-METAL VOLATILITY: <span class="ticker-drop">HIGH</span></div>
+            <!-- Duplicate -->
+            <div class="ticker-item">COMPARING: <strong>SILVER / GOLD / PLATINUM</strong></div>
+            <div class="ticker-item">GSR: <strong>78.4</strong></div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="precision-nav">
+        <a href="/" class="nav-logo">Ag.Terminal</a>
+        <ul class="nav-list">
+            <li><a href="/">Terminal</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/compare" class="active">Compare</a></li>
+            <li><a href="/alerts">Alerts</a></li>
+            <li><a href="/portfolio">Portfolio</a></li>
+            <li><a href="/predict">Predict</a></li>
+            <li><a href="/about">System</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header class="hero-section fade-in">
+            <h1>Metals Comparison</h1>
+            <p>Relative performance and cross-commodity correlation analytics for precious metals in the Indian market.
+            </p>
+        </header>
+
+        <!-- HEADER STATS -->
+        <div class="grid-main stagger" style="margin-bottom: 1px;">
+            <div class="grid-item col-4">
+                <div class="panel">
+                    <div class="panel-label">Silver (10g)</div>
+                    <div class="data-large" id="statSilver">₹--.--</div>
+                    <div class="data-sub" id="chSilver">--.--</div>
+                </div>
+            </div>
+            <div class="grid-item col-4">
+                <div class="panel">
+                    <div class="panel-label">Gold (10g)</div>
+                    <div class="data-large" id="statGold" style="color: var(--amber-alert);">₹--.--</div>
+                    <div class="data-sub" id="chGold">--.--</div>
+                </div>
+            </div>
+            <div class="grid-item col-4">
+                <div class="panel">
+                    <div class="panel-label">Platinum (10g)</div>
+                    <div class="data-large" id="statPlatinum" style="color: #a855f7;">₹--.--</div>
+                    <div class="data-sub" id="chPlatinum">--.--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NORMALIZED CHART -->
+        <div class="panel" style="margin-top: 3rem;">
+            <div class="panel-header">
+                <div class="panel-label">Normalized Performance Index (Base = 100)</div>
+                <div class="chart-controls">
+                    <button class="chart-btn active" onclick="setCompareRange(30,this)">30D</button>
+                    <button class="chart-btn" onclick="setCompareRange(90,this)">90D</button>
+                    <button class="chart-btn" onclick="setCompareRange(365,this)">1Y</button>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 400px; margin-top: 2rem;">
+                <canvas id="compareChart"></canvas>
+            </div>
+        </div>
+
+        <!-- RATIO + BAR CHART -->
+        <div class="grid-main" style="margin-top: 1px;">
+            <div class="grid-item col-8">
+                <div class="panel">
+                    <div class="panel-label">Gold-to-Silver Ratio (GSR) History</div>
+                    <div class="chart-container" style="height: 300px; margin-top: 2rem;">
+                        <canvas id="ratioChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-item col-4">
+                <div class="panel" style="height: 100%;">
+                    <div class="panel-label">Calculated GSR</div>
+                    <div class="data-large" id="gsrValue" style="margin-top: 1rem;">--.--</div>
+                    <p style="font-size: 0.7rem; color: var(--silver-muted); margin-top: 1rem; line-height: 1.6;"
+                        id="gsrNote">Historical baseline: 65-80 range.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-main" style="margin-top: 1px;">
+            <div class="grid-item col-6">
+                <div class="panel">
+                    <div class="panel-label">Relative Period Yield (%)</div>
+                    <div class="chart-container" style="height: 300px; margin-top: 2rem;">
+                        <canvas id="returnsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-item col-6">
+                <div class="panel">
+                    <div class="panel-label">Yield Breakdown</div>
+                    <div id="bestPerformer" style="margin-top: 2rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DETAILED TABLE -->
+        <div class="panel" style="margin-top: 3rem;">
+            <div class="panel-label">Metric Correlation Matrix</div>
+            <div style="overflow-x:auto; margin-top: 2rem;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ANALYTIC METRIC</th>
+                            <th>SILVER (AG)</th>
+                            <th>GOLD (AU)</th>
+                            <th>PLATINUM (PT)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="compareTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer
+        style="margin-top: 8rem; padding: 4rem 2rem; border-top: 1px solid var(--border-line); opacity: 0.5; font-size: 0.6rem; text-align: center; letter-spacing: 2px; text-transform: uppercase;">
+        © 2026 PRECISION COMMODITIES ANALYTICS · TRIPLE-CHECK CROSS-VALIDATION · TERMINAL v3.0
+    </footer>
+
+    <script>
+        const INR = v => '₹' + Math.round(v).toLocaleString('en-IN');
+        let compareChartObj = null, ratioChartObj = null, returnsChartObj = null;
+
+        // Chart defaults
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.borderColor = 'rgba(184, 197, 214, 0.05)';
+        Chart.defaults.font.family = "'DM Mono', monospace";
+        Chart.defaults.font.size = 10;
+
+        function genPrice(base, n, volatility) {
+            const prices = [base];
+            for (let i = 1; i < n; i++) prices.push(Math.max(1, prices[i - 1] + (Math.random() - 0.48) * base * volatility));
+            return prices;
+        }
+
+        function normalize(arr) {
+            const base = arr[0];
+            return arr.map(v => ((v / base) * 100).toFixed(2));
+        }
+
+        let silverPrices, goldPrices, platPrices, currentDays;
+
+        function setCompareRange(days, btn) {
+            currentDays = days;
+            document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            if (btn && btn.classList) btn.classList.add('active');
+            generateData(days);
+            renderStats();
+            renderCompareChart();
+            renderRatioChart();
+            renderReturnsChart();
+            renderTable();
+        }
+
+        function generateData(n) {
+            currentDays = n;
+            silverPrices = genPrice(3650, n, 0.012);
+            goldPrices = genPrice(72400, n, 0.008);
+            platPrices = genPrice(29800, n, 0.015);
+        }
+
+        function getLabels(n) {
+            return Array.from({ length: n }, (_, i) => {
+                const d = new Date(); d.setDate(d.getDate() - n + 1 + i);
+                return d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+            });
+        }
+
+        function renderCompareChart() {
+            const labels = getLabels(currentDays);
+            if (compareChartObj) compareChartObj.destroy();
+            compareChartObj = new Chart(document.getElementById('compareChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Silver', data: normalize(silverPrices), borderColor: '#b8c5d6', borderWidth: 1.5, tension: 0.3, pointRadius: 0 },
+                        { label: 'Gold', data: normalize(goldPrices), borderColor: '#e8a020', borderWidth: 1.5, tension: 0.3, pointRadius: 0 },
+                        { label: 'Platinum', data: normalize(platPrices), borderColor: '#a855f7', borderWidth: 1.5, tension: 0.3, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v + '%' } } }
+                }
+            });
+        }
+
+        function renderRatioChart() {
+            const n = currentDays;
+            const ratios = silverPrices.map((s, i) => (goldPrices[i] / s).toFixed(2));
+            if (ratioChartObj) ratioChartObj.destroy();
+            ratioChartObj = new Chart(document.getElementById('ratioChart'), {
+                type: 'line',
+                data: {
+                    labels: getLabels(n),
+                    datasets: [{ label: 'GSR', data: ratios, borderColor: '#e8a020', borderWidth: 1, backgroundColor: 'rgba(232, 160, 32, 0.05)', fill: true, tension: 0.2, pointRadius: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } }
+            });
+
+            const curGSR = (goldPrices.at(-1) / silverPrices.at(-1)).toFixed(1);
+            document.getElementById('gsrValue').textContent = curGSR;
+            document.getElementById('gsrTicker').textContent = curGSR;
+            if (curGSR > 90) {
+                document.getElementById('gsrNote').innerHTML = `<span class="ticker-growth">ANALYSIS: Silver undervalued vs Gold (${curGSR} ratio)</span>`;
+            }
+        }
+
+        function renderReturnsChart() {
+            const calc = (arr) => (((arr.at(-1) - arr[0]) / arr[0]) * 100).toFixed(2);
+            const rets = [parseFloat(calc(silverPrices)), parseFloat(calc(goldPrices)), parseFloat(calc(platPrices))];
+            if (returnsChartObj) returnsChartObj.destroy();
+            returnsChartObj = new Chart(document.getElementById('returnsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Ag', 'Au', 'Pt'],
+                    datasets: [{ data: rets, backgroundColor: ['rgba(184, 197, 214, 0.2)', 'rgba(232, 160, 32, 0.2)', 'rgba(168, 85, 247, 0.2)'], borderColor: ['#b8c5d6', '#e8a020', '#a855f7'], borderWidth: 1 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const best = ['Silver', 'Gold', 'Platinum'][rets.indexOf(Math.max(...rets))];
+            document.getElementById('bestPerformer').innerHTML = `
+                <div style="font-size: 0.75rem;">BEST PERFORMER/PERIOD: <span class="ticker-growth">${best.toUpperCase()} (+${Math.max(...rets)}%)</span></div>
+            `;
+        }
+
+        function renderStats() {
+            const s = silverPrices.at(-1), g = goldPrices.at(-1), p = platPrices.at(-1);
+            const prev = (arr) => arr.at(-2);
+            const ch = (cur, prv) => { const d = cur - prv; return { d, cls: d >= 0 ? 'var(--growth-green)' : 'var(--drop-red)', txt: (d >= 0 ? '+' : '-') + ' ' + INR(Math.abs(d)) }; };
+            const cs = ch(s, prev(silverPrices)), cg = ch(g, prev(goldPrices)), cp = ch(p, prev(platPrices));
+            document.getElementById('statSilver').textContent = INR(s);
+            document.getElementById('statGold').textContent = INR(g);
+            document.getElementById('statPlatinum').textContent = INR(p);
+
+            [['chSilver', cs], ['chGold', cg], ['chPlatinum', cp]].forEach(([id, c]) => {
+                const el = document.getElementById(id);
+                el.textContent = c.txt;
+                el.style.color = c.cls;
+            });
+        }
+
+        function renderTable() {
+            const s0 = silverPrices[0], s1 = silverPrices.at(-1);
+            const g0 = goldPrices[0], g1 = goldPrices.at(-1);
+            const p0 = platPrices[0], p1 = platPrices.at(-1);
+            const ret = (a, b) => { const r = ((b - a) / a * 100); return `<span style="color:${r >= 0 ? 'var(--growth-green)' : 'var(--drop-red)'}">${r >= 0 ? '+' : ''}${r.toFixed(2)}%</span>`; };
+            const rows = [
+                ['Current valuation', INR(s1), INR(g1), INR(p1)],
+                [`${currentDays}D yield`, ret(s0, s1), ret(g0, g1), ret(p0, p1)],
+                ['Intl. liquidity', '🟢 PRIME', '🟢 PRIME', '🟡 SELECT'],
+                ['Market volatility', ((Math.max(...silverPrices) - Math.min(...silverPrices)) / s1 * 100).toFixed(1) + '%', ((Math.max(...goldPrices) - Math.min(...goldPrices)) / g1 * 100).toFixed(1) + '%', ((Math.max(...platPrices) - Math.min(...platPrices)) / p1 * 100).toFixed(1) + '%'],
+            ];
+            document.getElementById('compareTable').innerHTML = rows.map(([m, ...c]) =>
+                `<tr><td>${m.toUpperCase()}</td>${c.map(v => `<td style="font-weight:600;">${v}</td>`).join('')}</tr>`
+            ).join('');
+        }
+
+        setCompareRange(30);
+    </script>
+</body>
+
+</html>

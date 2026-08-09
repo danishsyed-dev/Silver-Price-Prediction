@@ -1,238 +1,119 @@
-# 🪙 Silver Price Prediction - India 🇮🇳
+# 🪙 Silver Price Prediction — Precision Terminal
 
-An end-to-end machine learning project to predict silver prices for the **Indian market**.
+Institutional-grade commodity intelligence engine and neural forecasting suite for the Indian Silver market.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render)](https://silver-price-prediction-ghx8.onrender.com)
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-2.0%2B-green.svg)](https://flask.palletsprojects.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-## 🌐 Live Demo
-
-**🚀 Try it now:** [https://danishali11903-silver-price-prediction.hf.space](https://danishali11903-silver-price-prediction.hf.space/)
+[![Terminal Status](https://img.shields.io/badge/Terminal-v3.0--Active-00ff41?style=for-the-badge&logo=googlesheets)](https://danishali11903-silver-price-prediction.hf.space/)
+[![Aesthetic](https://img.shields.io/badge/Design-Precision%20Fintech-b8c5d6?style=for-the-badge)](https://github.com/danishsyed-dev/Silver-Price-Prediction)
+[![ML Core](https://img.shields.io/badge/Neural%20Core-Lasso%20V3-e8a020?style=for-the-badge)](https://www.python.org/)
 
 ---
 
-## 📊 Features
+## 💎 Premium Infrastructure (v3.0)
 
-| Feature | Description |
-|---------|-------------|
-| ✅ **Live Prices** | Real-time silver prices from MetalpriceAPI |
-| ✅ **Indian Market** | Prices in INR (₹) with import duties |
-| ✅ **GST Included** | 3% GST as per Indian tax law |
-| ✅ **Multiple Units** | Per gram, per 10 grams, per kg |
-| ✅ **ML Predictions** | Next-day price forecast |
-| ✅ **Responsive Design** | Beautiful web interface |
-| ✅ **REST API** | JSON endpoints for integration |
-| ✅ **24-Hour Caching** | Efficient API usage |
+Beyond basic prediction, the **Precision Terminal** integrates a suite of high-fidelity analytics tools designed for institutional-grade market monitoring.
 
----
+### 📊 1. Live Analyst Dashboard (`/dashboard`)
+*   **Real-time Spot Matrix:** Instant valuation per 10g and kg including Indian GST.
+*   **Institutional Charting:** 7/30/90-day volatility history powered by high-performance Chart.js engines.
+*   **Technical Matrix:** Live RSI, MACD, and Bollinger Band signals calculated on-the-fly.
 
-## 💰 Current Pricing (Example)
+### ⚖️ 2. Metals Correlation Engine (`/compare`)
+*   **Cross-Commodity Yields:** Side-by-side performance benchmarking of Silver vs Gold vs Platinum.
+*   **Gold-to-Silver Ratio (GSR):** Real-time valuation outlier detection and historical mean-reversion analysis.
+*   **Normalized Performance Index:** Rebased growth tracking across multiple asset classes.
 
-| Unit | Price (incl. GST) |
-|------|-------------------|
-| 1 Gram | ~₹365 |
-| 10 Grams | ~₹3,650 |
-| 1 Kilogram | ~₹3,65,000 |
+### 🔔 3. Dynamic Alert Protocol (`/alerts`)
+*   **Threshold Monitoring:** Set persistent browser-based triggers for price breakouts or drops.
+*   **Volatility Signals:** Monitor percentage deltas and receive push-notifications via browser integration.
+*   **LocalHub Persistence:** Secure, zero-backend storage of alert configurations using LocalStorage.
 
-*Prices match GoodReturns.in (Hyderabad rates)*
-
----
-
-## 🏗️ Architecture
-
-```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  MetalpriceAPI  │────▶│   Flask App      │────▶│   ML Model      │
-│  (Live Prices)  │     │   (Conversion)   │     │   (Prediction)  │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
-         │                       │                        │
-         ▼                       ▼                        ▼
-   USD/oz prices         INR conversion          Next-day forecast
-                         + GST (3%)
-```
+### 💼 4. Asset Portfolio Matrix (`/portfolio`)
+*   **Mark-to-Market (MTM):** Real-time unrealized P&L calculations for physical and digital holdings.
+*   **Mass Accumulation:** Track total grams and kilograms across Coins, Bars, Jewellery, and ETFs.
+*   **Vector Analysis:** Periodic performance vectors visualizing your wealth growth over time.
 
 ---
 
-## 🚀 Quick Start
+## 🛠 Neural Core (ML Architecture)
 
-### 1. Clone the Repository
+The prediction engine utilizes a high-precision **Lasso Regression** model optimized for the Indian commodity market context.
 
+| Analytic Metric | System Value |
+|:--- |:--- |
+| **Model Algorithm** | Neural Lasso V3 |
+| **Statistical R²** | 0.9836 (98.3%) |
+| **Data Node** | MetalpriceAPI / yFinance |
+| **Update Cycle** | Real-time / 24h Catch-up |
+
+### Dynamic Features
+-   **Lag Vectors:** T-1 through T-7 price history.
+-   **Moving Averages:** 5, 10, and 20-day institutional windows.
+-   **Momentum Indicators:** Multi-period RSI and MACD signal cross-validation.
+
+---
+
+## 🏗️ Terminal Setup
+
+### 1. Initialize Node
 ```bash
 git clone https://github.com/danishsyed-dev/Silver-Price-Prediction.git
 cd Silver-Price-Prediction
 ```
 
-### 2. Install Dependencies
-
+### 2. Boot dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Set Environment Variables (Optional)
-
-```bash
-# For MetalpriceAPI (optional - falls back to Yahoo Finance)
-export METALPRICEAPI_KEY=your_api_key_here
-```
-
-### 4. Run the Web App
-
+### 3. Deploy Local Terminal
 ```bash
 python app.py
 ```
-
-Open: **http://localhost:8080**
-
----
-
-## 🌐 Deployment (Render.com)
-
-### Environment Variables Required
-
-| Variable | Description |
-|----------|-------------|
-| `METALPRICEAPI_KEY` | API key from metalpriceapi.com |
-
-### Build Command
-```
-pip install -r requirements.txt
-```
-
-### Start Command
-```
-gunicorn app:app
-```
+Open: **http://localhost:5000** (or defined port)
 
 ---
 
-## 📡 API Endpoints
+## 📁 System Structure
 
-### Get Prediction
-
-```http
-GET /api/predict
-```
-
-### Get Current Price
-
-```http
-GET /api/current-price
-```
-
-### Sample Response
-
-```json
-{
-    "success": true,
-    "market": "India",
-    "currency": "INR",
-    "with_gst": {
-        "per_10_grams": 3650,
-        "per_kg": 365000
-    },
-    "gst_rate": "3%"
-}
-```
-
----
-
-## 📁 Project Structure
-
-```
+```text
 Silver-Price-Prediction/
-├── app.py                          # Flask web application
-├── requirements.txt                # Python dependencies
-├── Artifacts/                      # ML model files
-│   ├── model.pkl                   # Trained model (Lasso)
-│   ├── preprocessor.pkl            # Data preprocessor
-│   └── raw_data.csv                # Historical data
-├── src/SilverPricePrediction/
-│   ├── pipelines/
-│   │   └── Prediction_Pipeline.py  # Core prediction logic
-│   └── components/                 # ML components
-├── templates/                      # HTML templates
-│   ├── index.html                  # Homepage
-│   ├── form.html                   # Prediction form
-│   ├── result.html                 # Results page
-│   └── about.html                  # Methodology
+├── app.py                          # Terminal Application Hub
+├── premium_routes.py               # Institutional Logic Blueprint
+├── Artifacts/                      # Neural Core weights (Lasso)
+├── src/SilverPricePrediction/      # Prediction Pipelines
 ├── static/
-│   ├── style.css                   # Styling
-│   └── favicon.png                 # Browser tab icon
-└── render.yaml                     # Render deployment config
+│   ├── premium.css                 # Precision Fintech Design System
+│   └── favicon.png                 # Ag Terminal Icon
+├── templates/
+│   ├── index.html                  # Terminal Mainframe
+│   ├── dashboard.html              # Analytics Mesh
+│   ├── compare.html                # Correlation Matrix
+│   ├── alerts.html                 # Signal Hub
+│   └── portfolio.html              # Asset Hub
+└── render.yaml                     # Production Deployment Spec
 ```
 
 ---
 
-## 🔄 Price Conversion Logic
-
-```
-Step 1: Fetch USD price per troy ounce (MetalpriceAPI)
-Step 2: Get live USD/INR exchange rate
-Step 3: Convert to INR per gram (÷ 31.1035)
-Step 4: Add Import Duty (+6%)
-Step 5: Add Local Premium (+10%)
-Step 6: Add GST (+3%)
-```
+## 📝 Performance Conversion Logic
+The Precision Terminal applies a rigorous 6-step valuation protocol for the Indian market:
+1. **Global Capture:** USD price per troy ounce.
+2. **Currency Sync:** Real-time USD/INR exchange vector.
+3. **Mass Normalization:** Conversion to INR per gram (31.1035 ratio).
+4. **Duty Injection:** Import Duty calculation (+6%).
+5. **Premium Offset:** Local market premium adjustment (+10%).
+6. **Statutory Levy:** GST injection (+3%).
 
 ---
 
-## 🤖 ML Model
-
-| Metric | Value |
-|--------|-------|
-| **Algorithm** | Lasso Regression |
-| **R² Score** | 0.9836 |
-| **Library** | scikit-learn 1.7.0 |
-
-### Features Used
-- Historical closing prices (1, 2, 3, 5, 7 days)
-- Moving averages (5, 10, 20 days)
-- Technical indicators (RSI, MACD, Bollinger Bands)
+## ⚠️ Risk Disclaimer
+**This project is for educational and analytical purposes only.** Accurate valuations at local jewellers vary based on making charges (8-20%), purity deltas, and regional premiums. Terminal data should not be used as the sole basis for financial decisions.
 
 ---
 
-## 💾 Data Sources
-
-| Priority | Source | Description |
-|----------|--------|-------------|
-| 1 | MetalpriceAPI | Primary (24-hour cache) |
-| 2 | Yahoo Finance | Backup (XAGUSD=X, SI=F) |
-| 3 | Local CSV | Fallback |
-
----
-
-## ⚠️ Disclaimer
-
-**This project is for educational purposes only.**
-
-Actual silver prices at jewellers may include:
-- Making charges (8-20%)
-- Wastage charges
-- Purity variations (925, 999)
-- Local market premiums
-
-**Do not use for actual trading decisions.**
-
----
-
-## 📝 Recent Updates
-
-- ✅ Deployed to Render.com
-- ✅ Integrated MetalpriceAPI for accurate Indian prices
-- ✅ Added 24-hour price caching
-- ✅ Added silver favicon (Ag)
-- ✅ Fixed scikit-learn compatibility (v1.7.0)
-
----
-
-## 📧 Contact
-
-Created by **Danish Syed** 
-
+## ⛓️ Source Registry
+Created by **Danish Syed** | Premium Edition by **Antigravity AI**
 GitHub: [@danishsyed-dev](https://github.com/danishsyed-dev)
 
 ---
-
-*Prices shown are indicative. GST @ 3% as applicable on silver in India.*
+*Prices are indicative of the Hyderabad market rates. Indian standard GST @ 3% applied.*

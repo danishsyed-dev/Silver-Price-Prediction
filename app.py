@@ -21,11 +21,14 @@ from src.SilverPricePrediction.pipelines.Prediction_Pipeline import (
     make_prediction
 )
 from src.SilverPricePrediction.logger import logging
-
+from premium_routes import register_premium_routes
 
 app = Flask(__name__, 
             template_folder='templates',
             static_folder='static')
+
+# Register premium routes
+register_premium_routes(app)
 
 # Initialize Indian market converter
 indian_converter = IndianMarketConverter()
